@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Магазин обуви</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="logo">ShoeStore</a>
+        <div class="nav-links">
+            <a href="/catalog.html">Каталог</a>
+            <a href="/cart.html" class="cart-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>Регистрация</h2>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label>Имя *</label>
+                    <input type="text" id="name" required placeholder="Введите ваше имя">
+                </div>
+
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="email" required placeholder="Введите ваш email">
+                </div>
+
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" id="phone" placeholder="+7 (999) 999-99-99">
+                </div>
+
+                <div class="form-group">
+                    <label>Пароль *</label>
+                    <input type="password" id="password" required placeholder="Минимум 6 символов">
+                </div>
+
+                <div class="form-group">
+                    <label>Подтверждение пароля *</label>
+                    <input type="password" id="confirm-password" required placeholder="Повторите пароль">
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-user-plus"></i> Зарегистрироваться
+                    </button>
+                </div>
+
+                <div class="auth-links">
+                    <p>Уже есть аккаунт? <a href="/login.html">Войти</a></p>
+                </div>
+            </form>
+
+            <div id="auth-message" class="message"></div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        updateCartCount();
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            // Проверка паролей
+            if (password !== confirmPassword) {
+                showMessage('Пароли не совпадают', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('Пароль должен содержать минимум 6 символов', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, phone, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showMessage('Регистрация успешна! Перенаправление...', 'success');
+
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                } else {
+                    const error = await response.json();
+                    showMessage(error.error || 'Ошибка регистрации', 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка сети', 'error');
+            }
+        });
+    });
+
+    function showMessage(text, type) {
+        const messageDiv = document.getElementById('auth-message');
+        messageDiv.textContent = text;
+        messageDiv.className = `message ${type}`;
+        messageDiv.style.display = 'block';
+    }
+</script>
+</body>
+</html>

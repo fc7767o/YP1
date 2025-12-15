@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа - Магазин обуви</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="logo">ShoeStore</a>
+        <div class="nav-links">
+            <a href="/catalog.html">Каталог</a>
+            <a href="/cart.html" class="cart-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </a>
+            <div class="auth-links" id="auth-links">
+                <a href="/login.html" class="btn btn-outline">Войти</a>
+                <a href="/register.html" class="btn btn-primary">Регистрация</a>
+            </div>
+            <div class="user-menu" id="user-menu" style="display: none;">
+                <span id="user-name"></span>
+                <a href="/profile.html" class="btn btn-outline">Профиль</a>
+                <button onclick="logout()" class="btn btn-secondary">Выйти</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Оформление заказа</h1>
+
+    <div class="checkout-container">
+        <!-- Детали заказа -->
+        <div class="order-summary">
+            <h3>Ваш заказ</h3>
+            <div id="order-items">
+                <!-- Товары загружаются через JS -->
+            </div>
+            <div class="total">
+                <span>Итого:</span>
+                <span id="order-total">0 ₽</span>
+            </div>
+        </div>
+
+        <!-- Форма оформления -->
+        <div class="checkout-form">
+            <form id="checkout-form">
+                <h3>Данные для доставки</h3>
+
+                <div class="form-group">
+                    <label>Адрес доставки *</label>
+                    <textarea id="shipping-address" required
+                              placeholder="Улица, дом, квартира, индекс"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Способ оплаты *</label>
+                    <select id="payment-method" required>
+                        <option value="">Выберите способ оплаты</option>
+                        <option value="CARD">Банковская карта</option>
+                        <option value="CASH">Наличные при получении</option>
+                        <option value="ONLINE">Онлайн оплата</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Комментарий к заказу</label>
+                    <textarea id="order-comment" placeholder="Дополнительные пожелания"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/cart.html" class="btn btn-outline">Назад в корзину</a>
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-check"></i> Подтвердить заказ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/checkout.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        updateAuthUI();
+        updateCartCount();
+        loadOrderSummary();
+
+        // Проверка авторизации
+        checkAuth();
+    });
+</script>
+</body>
+</html>

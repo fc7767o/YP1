@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Магазин обуви</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="logo">ShoeStore</a>
+        <div class="nav-links">
+            <a href="/catalog.html">Каталог</a>
+            <a href="/cart.html" class="cart-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>Вход в аккаунт</h2>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="email" required placeholder="Введите ваш email">
+                </div>
+
+                <div class="form-group">
+                    <label>Пароль *</label>
+                    <input type="password" id="password" required placeholder="Введите пароль">
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                </div>
+
+                <div class="auth-links">
+                    <p>Нет аккаунта? <a href="/register.html">Зарегистрироваться</a></p>
+                    <p><a href="#">Забыли пароль?</a></p>
+                </div>
+            </form>
+
+            <div id="auth-message" class="message"></div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        updateCartCount();
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showMessage('Успешный вход! Перенаправление...', 'success');
+
+                    // Слияние корзин
+                    await fetch('/api/cart/merge', { method: 'POST' });
+
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                } else {
+                    const error = await response.json();
+                    showMessage(error.error || 'Ошибка входа', 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка сети', 'error');
+            }
+        });
+    });
+
+    function showMessage(text, type) {
+        const messageDiv = document.getElementById('auth-message');
+        messageDiv.textContent = text;
+        messageDiv.className = `message ${type}`;
+        messageDiv.style.display = 'block';
+    }
+</script>
+</body>
+</html>

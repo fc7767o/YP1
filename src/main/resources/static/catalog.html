@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог товаров - Магазин обуви</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="logo">ShoeStore</a>
+        <div class="nav-links">
+            <a href="/catalog.html" class="active">Каталог</a>
+            <a href="/cart.html" class="cart-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </a>
+            <div class="auth-links" id="auth-links">
+                <a href="/login.html" class="btn btn-outline">Войти</a>
+                <a href="/register.html" class="btn btn-primary">Регистрация</a>
+            </div>
+            <div class="user-menu" id="user-menu" style="display: none;">
+                <span id="user-name"></span>
+                <a href="/profile.html" class="btn btn-outline">Профиль</a>
+                <button onclick="logout()" class="btn btn-secondary">Выйти</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="catalog-container">
+        <!-- Фильтры -->
+        <aside class="filters">
+            <h3>Фильтры</h3>
+
+            <div class="filter-group">
+                <label>Категория</label>
+                <select id="filter-category">
+                    <option value="">Все категории</option>
+                    <option value="Мужская">Мужская</option>
+                    <option value="Женская">Женская</option>
+                    <option value="Детская">Детская</option>
+                    <option value="Спортивная">Спортивная</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Бренд</label>
+                <select id="filter-brand">
+                    <option value="">Все бренды</option>
+                    <!-- Бренды загружаются через JS -->
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Цена</label>
+                <div class="price-range">
+                    <input type="number" id="min-price" placeholder="от" min="0">
+                    <span>-</span>
+                    <input type="number" id="max-price" placeholder="до" min="0">
+                </div>
+            </div>
+
+            <button onclick="applyFilters()" class="btn btn-primary">Применить</button>
+            <button onclick="resetFilters()" class="btn btn-outline">Сбросить</button>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="catalog-content">
+            <div class="catalog-header">
+                <h1>Каталог обуви</h1>
+                <div class="sort-controls">
+                    <label>Сортировка:</label>
+                    <select id="sort-by" onchange="loadProducts()">
+                        <option value="createdAt">По новизне</option>
+                        <option value="price">По цене</option>
+                    </select>
+                    <select id="sort-dir" onchange="loadProducts()">
+                        <option value="desc">По убыванию</option>
+                        <option value="asc">По возрастанию</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Результаты поиска -->
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Поиск товаров...">
+                <button onclick="searchProducts()" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <!-- Товары -->
+            <div class="products-grid" id="products-grid">
+                <!-- Товары загружаются через JS -->
+            </div>
+
+            <!-- Пагинация -->
+            <div class="pagination" id="pagination">
+                <!-- Пагинация загружается через JS -->
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/catalog.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        updateAuthUI();
+        updateCartCount();
+        loadProducts();
+        loadBrands();
+    });
+</script>
+</body>
+</html>

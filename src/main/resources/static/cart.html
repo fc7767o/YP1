@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина - Магазин обуви</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="logo">ShoeStore</a>
+        <div class="nav-links">
+            <a href="/catalog.html">Каталог</a>
+            <a href="/cart.html" class="cart-link active">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </a>
+            <div class="auth-links" id="auth-links">
+                <a href="/login.html" class="btn btn-outline">Войти</a>
+                <a href="/register.html" class="btn btn-primary">Регистрация</a>
+            </div>
+            <div class="user-menu" id="user-menu" style="display: none;">
+                <span id="user-name"></span>
+                <a href="/profile.html" class="btn btn-outline">Профиль</a>
+                <button onclick="logout()" class="btn btn-secondary">Выйти</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Корзина покупок</h1>
+
+    <div class="cart-container" id="cart-container">
+        <!-- Корзина загружается через JS -->
+        <div class="empty-cart" id="empty-cart">
+            <i class="fas fa-shopping-cart fa-3x"></i>
+            <h3>Ваша корзина пуста</h3>
+            <p>Добавьте товары из каталога</p>
+            <a href="/catalog.html" class="btn btn-primary">Перейти в каталог</a>
+        </div>
+    </div>
+
+    <div class="cart-summary" id="cart-summary" style="display: none;">
+        <h3>Итого</h3>
+        <div class="summary-row">
+            <span>Товаров:</span>
+            <span id="total-items">0</span>
+        </div>
+        <div class="summary-row">
+            <span>Общая сумма:</span>
+            <span id="total-price">0 ₽</span>
+        </div>
+        <div class="cart-actions">
+            <button onclick="clearCart()" class="btn btn-outline">
+                <i class="fas fa-trash"></i> Очистить корзину
+            </button>
+            <a href="/checkout.html" class="btn btn-primary btn-large">
+                <i class="fas fa-shopping-bag"></i> Оформить заказ
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/cart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        updateAuthUI();
+        updateCartCount();
+        loadCart();
+    });
+</script>
+</body>
+</html>

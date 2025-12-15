@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление товарами - Магазин обуви</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="logo">ShoeStore Admin</a>
+        <div class="nav-links">
+            <a href="/">На сайт</a>
+            <div class="user-menu">
+                <span id="admin-name"></span>
+                <button onclick="logout()" class="btn btn-secondary">Выйти</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <aside class="admin-sidebar">
+        <div class="admin-user">
+            <i class="fas fa-user-shield fa-2x"></i>
+            <h3>Администратор</h3>
+        </div>
+
+        <nav class="admin-nav">
+            <a href="/admin/dashboard.html">
+                <i class="fas fa-chart-bar"></i> Дашборд
+            </a>
+            <a href="/admin/products.html" class="active">
+                <i class="fas fa-shoe-prints"></i> Товары
+            </a>
+            <a href="/admin/orders.html">
+                <i class="fas fa-shopping-bag"></i> Заказы
+            </a>
+            <a href="/admin/users.html">
+                <i class="fas fa-users"></i> Пользователи
+            </a>
+            <a href="/admin/categories.html">
+                <i class="fas fa-tags"></i> Категории
+            </a>
+        </nav>
+    </aside>
+
+    <main class="admin-content">
+        <div class="admin-header">
+            <h1>Управление товарами</h1>
+            <div class="admin-actions">
+                <button class="btn btn-primary" onclick="showAddProductModal()">
+                    <i class="fas fa-plus"></i> Добавить товар
+                </button>
+            </div>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="filters-bar">
+            <input type="text" id="product-search" placeholder="Поиск товаров..."
+                   onkeyup="searchProducts()">
+            <select id="status-filter" onchange="loadProducts()">
+                <option value="">Все статусы</option>
+                <option value="ACTIVE">Активные</option>
+                <option value="HIDDEN">Скрытые</option>
+            </select>
+            <select id="category-filter" onchange="loadProducts()">
+                <option value="">Все категории</option>
+                <!-- Загружается через JS -->
+            </select>
+        </div>
+
+        <!-- Таблица товаров -->
+        <div class="table-container">
+            <table id="products-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Изображение</th>
+                    <th>Название</th>
+                    <th>Категория</th>
+                    <th>Цена</th>
+                    <th>Остаток</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Загружается через JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Пагинация -->
+        <div class="pagination" id="products-pagination"></div>
+    </main>
+</div>
+
+<!-- Модальное окно добавления/редактирования -->
+<div id="product-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-title">Добавить товар</h3>
+            <button onclick="closeModal()" class="close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="product-form">
+                <input type="hidden" id="product-id">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Название *</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Категория *</label>
+                        <input type="text" id="product-category" required list="categories">
+                        <datalist id="categories">
+                            <option value="Мужская обувь">
+                            <option value="Женская обувь">
+                            <option value="Детская обувь">
+                            <option value="Спортивная обувь">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Бренд</label>
+                        <input type="text" id="product-brand">
+                    </div>
+                    <div class="form-group">
+                        <label>Цена *</label>
+                        <input type="number" id="product-price" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="product-description" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Цвет</label>
+                        <input type="text" id="product-color">
+                    </div>
+                    <div class="form-group">
+                        <label>Материал</label>
+                        <input type="text" id="product-material">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Изображения (URL через запятую)</label>
+                    <textarea id="product-images" rows="2"
+                              placeholder="https://example.com/image1.jpg, https://example.com/image2.jpg"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Размеры и количество</label>
+                    <div id="sizes-container">
+                        <div class="size-row">
+                            <input type="number" step="0.5" placeholder="Размер" class="size-input">
+                            <input type="number" placeholder="Количество" class="quantity-input" min="0">
+                            <button type="button" onclick="removeSize(this)" class="btn btn-danger btn-sm">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="addSizeRow()" class="btn btn-outline btn-sm">
+                        <i class="fas fa-plus"></i> Добавить размер
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="product-status">
+                        <option value="ACTIVE">Активный</option>
+                        <option value="HIDDEN">Скрытый</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button onclick="closeModal()" class="btn btn-outline">Отмена</button>
+            <button onclick="saveProduct()" class="btn btn-primary">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/admin-products.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!await checkAdminAuth()) return;
+        await loadCategories();
+        await loadProducts();
+    });
+
+    async function checkAdminAuth() {
+        try {
+            const response = await fetch('/api/auth/me');
+            if (!response.ok) return false;
+            const user = await response.json();
+            if (user.role !== 'ADMIN' && user.role !== 'MANAGER') {
+                window.location.href = '/';
+                return false;
+            }
+            document.getElementById('admin-name').textContent = user.name;
+            return true;
+        } catch (error) {
+            window.location.href = '/login.html';
+            return false;
+        }
+    }
+</script>
+</body>
+</html>
